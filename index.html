@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- Copyright (C) 2026 Pedro Sordo Martínez <amurlaniakea@gmail.com> -->
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crystal-Lattice-Lab — Crystallography &amp; Bravais 3D Lab</title>
+  <style>
+    :root {
+      --bg: #07090e;
+      --panel: #0e131d;
+      --panel-alt: #141c2b;
+      --border: #22304a;
+      --text: #e6edf7;
+      --muted: #8fa3c4;
+      --accent: #38bdf8;
+      --accent-2: #a855f7;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --green-sig: #22c55e;
+      --red-sig: #ef4444;
+      --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --font-sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    html[data-theme="light"] {
+      --bg: #f3f6fb;
+      --panel: #ffffff;
+      --panel-alt: #e9eff8;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #7e22ce;
+      --emerald: #059669;
+      --amber: #d97706;
+      --rose: #e11d48;
+      --green-sig: #15803d;
+      --red-sig: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.85rem 1.25rem;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-family: var(--font-mono);
+      letter-spacing: 0.03em;
+      color: var(--accent);
+    }
+    .brand p {
+      margin: 0.15rem 0 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    button, select {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.35rem 0.65rem;
+      font-size: 0.8rem;
+      font-family: var(--font-mono);
+      cursor: pointer;
+    }
+    button:hover, select:hover { border-color: var(--accent); }
+    button.active {
+      background: var(--accent);
+      color: #04101c;
+      font-weight: 700;
+      border-color: var(--accent);
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 330px 1fr 310px;
+      gap: 0.85rem;
+      padding: 0.85rem 1.25rem;
+      max-width: 1580px;
+      margin: 0 auto;
+    }
+    @media (max-width: 1120px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem;
+    }
+    .card h2 {
+      margin: 0 0 0.65rem;
+      font-size: 0.86rem;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.35rem;
+    }
+    .control-group { margin-bottom: 0.7rem; }
+    .control-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+      margin-bottom: 0.2rem;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+    input[type="range"]:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.4rem;
+    }
+    .btn-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.4rem;
+    }
+    .canvas-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 540px;
+    }
+    canvas {
+      width: 100%;
+      height: 520px;
+      border-radius: 8px;
+      background: radial-gradient(circle at 50% 45%, #10192b 0%, #05070b 100%);
+      cursor: grab;
+      display: block;
+      touch-action: none;
+    }
+    html[data-theme="light"] canvas {
+      background: radial-gradient(circle at 50% 45%, #ffffff 0%, #dde6f3 100%);
+    }
+    canvas:active { cursor: grabbing; }
+    .hud-overlay {
+      position: absolute;
+      top: 0.75rem;
+      left: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      background: rgba(10, 15, 25, 0.78);
+      color: #e2e8f0;
+      padding: 0.45rem 0.65rem;
+      border-radius: 6px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      pointer-events: none;
+    }
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .metric {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 0.5rem;
+    }
+    .metric .label {
+      font-size: 0.68rem;
+      color: var(--muted);
+      font-family: var(--font-mono);
+    }
+    .metric .val {
+      font-size: 0.95rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: var(--emerald);
+      margin-top: 0.15rem;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      font-size: 0.74rem;
+      font-family: var(--font-mono);
+      margin-top: 0.5rem;
+    }
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+    details.epistemic {
+      margin: 0.5rem 1.25rem 1rem;
+      max-width: 1540px;
+      margin-left: auto;
+      margin-right: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      font-size: 0.84rem;
+    }
+    details.epistemic summary {
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--amber);
+    }
+    footer {
+      text-align: center;
+      padding: 1rem;
+      border-top: 1px solid var(--border);
+      background: var(--panel);
+      font-size: 0.8rem;
+      font-family: var(--font-mono);
+      color: var(--muted);
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+    .sig-mago { color: var(--green-sig); font-weight: 700; }
+    .sig-spain { color: var(--red-sig); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Crystal-Lattice-Lab</h1>
+      <p id="subtitle">Cristalografía 3D, Redes de Bravais, Planos de Miller (hkl) y Defectos Puntuales</p>
+    </div>
+    <div class="toolbar">
+      <div class="btn-grid-3" role="group" aria-label="Language">
+        <button id="lang-es" class="active" onclick="setLang('es')">ES</button>
+        <button id="lang-en" onclick="setLang('en')">EN</button>
+        <button id="lang-fr" onclick="setLang('fr')">FR</button>
+      </div>
+      <button id="theme-btn" onclick="toggleTheme()" aria-label="Toggle theme">☀/☾</button>
+      <button onclick="resetView()" id="btn-reset-view">Centrar 3D</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left Controls -->
+    <section class="card">
+      <h2 id="h-lattice">1. Red de Bravais (14 Redes)</h2>
+      <div class="control-group">
+        <div class="control-row"><span id="lbl-bravais">Sistema y Centrado</span></div>
+        <select id="bravais-select" style="width:100%" onchange="onBravaisChange()">
+          <option value="cP">cP — Cúbica Primitiva (P) · Po</option>
+          <option value="cI">cI — Cúbica Centrada en el Cuerpo (BCC / I) · Fe-α, W</option>
+          <option value="cF" selected>cF — Cúbica Centrada en las Caras (FCC / F) · Cu, Au, Al</option>
+          <option value="tP">tP — Tetragonal Primitiva (P)</option>
+          <option value="tI">tI — Tetragonal Centrada en el Cuerpo (I) · In, Sn-β</option>
+          <option value="oP">oP — Ortorrómbica Primitiva (P)</option>
+          <option value="oC">oC — Ortorrómbica Centrada en Bases (C)</option>
+          <option value="oI">oI — Ortorrómbica Centrada en Cuerpo (I)</option>
+          <option value="oF">oF — Ortorrómbica Centrada en Caras (F)</option>
+          <option value="hP">hP — Hexagonal Primitiva (P) · Mg, Zn, Ti</option>
+          <option value="hR">hR — Trigonal / Romboédrica (R) · Bi, As, Calcite</option>
+          <option value="mP">mP — Monoclínica Primitiva (P)</option>
+          <option value="mC">mC — Monoclínica Centrada en Bases (C)</option>
+          <option value="aP">aP — Triclínica Primitiva (P)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <div class="control-row"><span>a (Å)</span><span id="val-a">3.61</span></div>
+        <input type="range" id="slider-a" min="2.5" max="6.0" step="0.05" value="3.61" oninput="onParamChange('a')" />
+      </div>
+      <div class="control-group">
+        <div class="control-row"><span>b (Å)</span><span id="val-b">3.61</span></div>
+        <input type="range" id="slider-b" min="2.5" max="6.0" step="0.05" value="3.61" oninput="onParamChange('b')" />
+      </div>
+      <div class="control-group">
+        <div class="control-row"><span>c (Å)</span><span id="val-c">3.61</span></div>
+        <input type="range" id="slider-c" min="2.5" max="7.5" step="0.05" value="3.61" oninput="onParamChange('c')" />
+      </div>
+      <div class="control-group">
+        <div class="control-row"><span>α (°)</span><span id="val-alpha">90.0°</span></div>
+        <input type="range" id="slider-alpha" min="60" max="120" step="1" value="90" oninput="onParamChange('alpha')" />
+      </div>
+      <div class="control-group">
+        <div class="control-row"><span>β (°)</span><span id="val-beta">90.0°</span></div>
+        <input type="range" id="slider-beta" min="60" max="120" step="1" value="90" oninput="onParamChange('beta')" />
+      </div>
+      <div class="control-group">
+        <div class="control-row"><span>γ (°)</span><span id="val-gamma">90.0°</span></div>
+        <input type="range" id="slider-gamma" min="60" max="125" step="1" value="90" oninput="onParamChange('gamma')" />
+      </div>
+
+      <h2 id="h-view">2. Renderizado y Supercelda</h2>
+      <div class="btn-grid" style="margin-bottom:0.5rem">
+        <button id="mode-spheres" class="active" onclick="setRenderMode('spheres')">Esferas Rígidas</button>
+        <button id="mode-ballstick" onclick="setRenderMode('ballstick')">Bolas y Varillas</button>
+      </div>
+      <div class="btn-grid-3">
+        <button id="sc-1" class="active" onclick="setSupercell(1)">1×1×1</button>
+        <button id="sc-2" onclick="setSupercell(2)">2×2×2</button>
+        <button id="sc-3" onclick="setSupercell(3)">3×3×3</button>
+      </div>
+    </section>
+
+    <!-- Center 3D Viewport -->
+    <section class="card canvas-wrap">
+      <div class="hud-overlay" id="hud-info">
+        Red: cF (FCC) · Arrastra para rotar · Rueda para zoom
+      </div>
+      <canvas id="lattice-canvas"></canvas>
+      <div class="legend">
+        <span><i class="dot" style="background:#38bdf8"></i><span id="leg-host">Átomo anfitrión</span></span>
+        <span><i class="dot" style="background:#22c55e"></i><span id="leg-plane">En plano (hkl)</span></span>
+        <span><i class="dot" style="background:#f59e0b"></i><span id="leg-inter">Intersticial (ej. C en Fe)</span></span>
+        <span><i class="dot" style="background:#a855f7"></i><span id="leg-subst">Sustitucional (aleación)</span></span>
+        <span><i class="dot" style="background:#f43f5e"></i><span id="leg-vac">Vacante (hueco)</span></span>
+      </div>
+    </section>
+
+    <!-- Right Controls & Telemetry -->
+    <section class="card">
+      <h2 id="h-miller">3. Planos de Miller (hkl)</h2>
+      <div class="control-group">
+        <label style="font-size:0.8rem;font-family:var(--font-mono);display:flex;align-items:center;gap:0.4rem">
+          <input type="checkbox" id="show-miller" checked onchange="render()" />
+          <span id="lbl-show-miller">Mostrar corte de plano (hkl)</span>
+        </label>
+      </div>
+      <div class="btn-grid-3" style="margin-bottom:0.6rem">
+        <div>
+          <div class="control-row"><span>h</span><span id="val-h">1</span></div>
+          <input type="range" id="slider-h" min="-2" max="2" step="1" value="1" oninput="onMillerChange()" />
+        </div>
+        <div>
+          <div class="control-row"><span>k</span><span id="val-k">1</span></div>
+          <input type="range" id="slider-k" min="-2" max="2" step="1" value="1" oninput="onMillerChange()" />
+        </div>
+        <div>
+          <div class="control-row"><span>l</span><span id="val-l">1</span></div>
+          <input type="range" id="slider-l" min="-2" max="2" step="1" value="1" oninput="onMillerChange()" />
+        </div>
+      </div>
+      <div class="btn-grid-3" style="margin-bottom:0.8rem">
+        <button onclick="setMillerPreset(1,0,0)">(100)</button>
+        <button onclick="setMillerPreset(1,1,0)">(110)</button>
+        <button onclick="setMillerPreset(1,1,1)">(111)</button>
+      </div>
+
+      <h2 id="h-defects">4. Defectos Puntuales</h2>
+      <div class="btn-grid" style="margin-bottom:0.8rem">
+        <button onclick="addDefect('vacancy')" id="btn-vac">+ Vacante</button>
+        <button onclick="addDefect('interstitial')" id="btn-int">+ Intersticial</button>
+        <button onclick="addDefect('substitutional')" id="btn-sub">+ Sustitucional</button>
+        <button onclick="clearDefects()" id="btn-clr">Cristal Ideal</button>
+      </div>
+
+      <h2 id="h-telemetry">5. Telemetría Cristalográfica</h2>
+      <div class="telemetry-grid">
+        <div class="metric">
+          <div class="label" id="lbl-vol">Volumen V (Å³)</div>
+          <div class="val" id="tel-vol">47.05</div>
+        </div>
+        <div class="metric">
+          <div class="label" id="lbl-atoms">Átomos / Celda (Z)</div>
+          <div class="val" id="tel-atoms">4</div>
+        </div>
+        <div class="metric">
+          <div class="label" id="lbl-coord">Coordinación (NC)</div>
+          <div class="val" id="tel-coord">12</div>
+        </div>
+        <div class="metric">
+          <div class="label" id="lbl-apf">Empaquetamiento (FEA)</div>
+          <div class="val" id="tel-apf">0.740 (74%)</div>
+        </div>
+      </div>
+      <div class="metric">
+        <div class="label" id="lbl-stoich">Estado / Estequiometría Local</div>
+        <div class="val" id="tel-stoich" style="font-size:0.78rem;color:var(--accent)">Cristal Ideal · Plano (1 1 1)</div>
+      </div>
+    </section>
+  </main>
+
+  <details class="epistemic">
+    <summary id="epi-title">⚠ Honestidad Epistemológica: Límites del Modelo Geométrico (0 K vs. Material Real)</summary>
+    <p id="epi-body">
+      Este laboratorio implementa una <strong>idealización geométrica estática de esferas rígidas a 0 K</strong>. En un sólido real a temperatura finita (T &gt; 0 K), los átomos oscilan continuamente alrededor de sus posiciones de equilibrio (<strong>fonones</strong>), sus orbitales electrónicos no tienen fronteras duras y requieren cálculos cuánticos (DFT / dinámica molecular), y los materiales macroscópicos suelen ser <strong>policristalinos</strong> con bordes de grano, dislocaciones en línea y tensiones elásticas internas.
+    </p>
+  </details>
+
+  <footer>
+    <div>«Tecnósfera al servicio de la Biósfera.» — «La Paz Es El Camino.»</div>
+    <div style="margin-top:0.35rem">
+      <a href="https://github.com/amurlaniakea/Crystal-Lattice-Lab" target="_blank" rel="noopener">GitHub: amurlaniakea/Crystal-Lattice-Lab</a>
+      · AGPL-3.0-or-later ·
+      <a href="https://dev.to/magopredator" target="_blank" rel="noopener"><span class="sig-mago">MagoPredator</span> <span class="sig-spain">SPAIN</span></a>
+    </div>
+  </footer>
+
+  <script>
+    const I18N = {
+      es: {
+        subtitle: "Cristalografía 3D, Redes de Bravais, Planos de Miller (hkl) y Defectos Puntuales",
+        resetView: "Centrar 3D",
+        hLattice: "1. Red de Bravais (14 Redes)",
+        lblBravais: "Sistema y Centrado",
+        hView: "2. Renderizado y Supercelda",
+        modeSpheres: "Esferas Rígidas",
+        modeBallstick: "Bolas y Varillas",
+        legHost: "Átomo anfitrión",
+        legPlane: "En plano (hkl)",
+        legInter: "Intersticial (ej. C en Fe)",
+        legSubst: "Sustitucional (aleación)",
+        legVac: "Vacante (hueco)",
+        hMiller: "3. Planos de Miller (hkl)",
+        lblShowMiller: "Mostrar corte de plano (hkl)",
+        hDefects: "4. Defectos Puntuales",
+        btnVac: "+ Vacante",
+        btnInt: "+ Intersticial",
+        btnSub: "+ Sustitucional",
+        btnClr: "Cristal Ideal",
+        hTelemetry: "5. Telemetría Cristalográfica",
+        lblVol: "Volumen V (Å³)",
+        lblAtoms: "Átomos / Celda (Z)",
+        lblCoord: "Coordinación (NC)",
+        lblApf: "Empaquetamiento (FEA)",
+        lblStoich: "Estado / Estequiometría Local",
+        idealText: "Cristal Ideal",
+        realText: "Cristal Real",
+        hudHint: "Arrastra para rotar · Rueda para zoom",
+        epiTitle: "⚠ Honestidad Epistemológica: Límites del Modelo Geométrico (0 K vs. Material Real)",
+        epiBody: "Este laboratorio implementa una <strong>idealización geométrica estática de esferas rígidas a 0 K</strong>. En un sólido real a temperatura finita (T > 0 K), los átomos oscilan continuamente alrededor de sus posiciones de equilibrio (<strong>fonones</strong>), sus orbitales electrónicos no tienen fronteras duras y requieren cálculos cuánticos (DFT / dinámica molecular), y los materiales macroscópicos suelen ser <strong>policristalinos</strong> con bordes de grano, dislocaciones en línea y tensiones elásticas internas."
+      },
+      en: {
+        subtitle: "3D Crystallography, Bravais Lattices, Miller Planes (hkl) & Point Defects",
+        resetView: "Reset 3D",
+        hLattice: "1. Bravais Lattice (14 Lattices)",
+        lblBravais: "Crystal System & Centering",
+        hView: "2. Rendering & Supercell",
+        modeSpheres: "Hard Spheres",
+        modeBallstick: "Ball & Stick",
+        legHost: "Host atom",
+        legPlane: "On (hkl) plane",
+        legInter: "Interstitial (e.g., C in Fe)",
+        legSubst: "Substitutional (alloy)",
+        legVac: "Vacancy (missing atom)",
+        hMiller: "3. Miller Indices (hkl)",
+        lblShowMiller: "Show (hkl) plane slice",
+        hDefects: "4. Point Defects",
+        btnVac: "+ Vacancy",
+        btnInt: "+ Interstitial",
+        btnSub: "+ Substitutional",
+        btnClr: "Ideal Crystal",
+        hTelemetry: "5. Crystallographic Telemetry",
+        lblVol: "Cell Volume V (Å³)",
+        lblAtoms: "Atoms / Cell (Z)",
+        lblCoord: "Coordination (CN)",
+        lblApf: "Atomic Packing (APF)",
+        lblStoich: "State / Local Stoichiometry",
+        idealText: "Ideal Crystal",
+        realText: "Real Crystal",
+        hudHint: "Drag to rotate · Scroll to zoom",
+        epiTitle: "⚠ Epistemological Honesty: Boundaries of the Geometric Model (0 K vs. Real Material)",
+        epiBody: "This laboratory implements a <strong>static hard-sphere geometric idealization at 0 K</strong>. In a real solid at finite temperature (T > 0 K), atoms vibrate continuously around equilibrium sites (<strong>phonons</strong>), electron clouds lack hard boundaries (requiring DFT / molecular dynamics), and macroscopic materials are typically <strong>polycrystalline</strong> with grain boundaries, line dislocations, and internal elastic strain."
+      },
+      fr: {
+        subtitle: "Cristallographie 3D, Réseaux de Bravais, Plans de Miller (hkl) et Défauts Ponctuels",
+        resetView: "Recentrer 3D",
+        hLattice: "1. Réseau de Bravais (14 Réseaux)",
+        lblBravais: "Système et Centrage",
+        hView: "2. Rendu et Supermaille",
+        modeSpheres: "Sphères Dures",
+        modeBallstick: "Boules et Bâtonnets",
+        legHost: "Atome hôte",
+        legPlane: "Sur plan (hkl)",
+        legInter: "Interstitiel (ex. C dans Fe)",
+        legSubst: "Substitutionnel (alliage)",
+        legVac: "Lacune (site vacant)",
+        hMiller: "3. Indices de Miller (hkl)",
+        lblShowMiller: "Afficher la coupe (hkl)",
+        hDefects: "4. Défauts Ponctuels",
+        btnVac: "+ Lacune",
+        btnInt: "+ Interstitiel",
+        btnSub: "+ Substitutionnel",
+        btnClr: "Cristal Idéal",
+        hTelemetry: "5. Télémétrie Cristallographique",
+        lblVol: "Volume V (Å³)",
+        lblAtoms: "Atomes / Maille (Z)",
+        lblCoord: "Coordinence (NC)",
+        lblApf: "Compacité (FEA)",
+        lblStoich: "État / Stœchiométrie Locale",
+        idealText: "Cristal Idéal",
+        realText: "Cristal Réel",
+        hudHint: "Glisser pour pivoter · Molette pour zoomer",
+        epiTitle: "⚠ Honnêteté Épistémologique : Limites du Modèle Géométrique (0 K vs Matériau Réel)",
+        epiBody: "Ce laboratoire implémente une <strong>idéalisation géométrique statique de sphères dures à 0 K</strong>. Dans un solide réel à température finie (T > 0 K), les atomes vibrent continuellement autour de leurs positions d'équilibre (<strong>phonons</strong>), leurs nuages électroniques n'ont pas de bords durs (DFT / dynamique moléculaire) et les matériaux macroscopiques sont généralement <strong>polycristallins</strong> avec des joints de grains et des dislocations."
+      }
+    };
+
+    const BRAVAIS_SPECS = {
+      cP: { system: "cubic", center: "P", z: 1, coord: 6, apf: Math.PI / 6, defaults: [3.2, 3.2, 3.2, 90, 90, 90], locks: { b: "a", c: "a", alpha: 90, beta: 90, gamma: 90 } },
+      cI: { system: "cubic", center: "I", z: 2, coord: 8, apf: (Math.sqrt(3) * Math.PI) / 8, defaults: [2.87, 2.87, 2.87, 90, 90, 90], locks: { b: "a", c: "a", alpha: 90, beta: 90, gamma: 90 } },
+      cF: { system: "cubic", center: "F", z: 4, coord: 12, apf: (Math.sqrt(2) * Math.PI) / 6, defaults: [3.61, 3.61, 3.61, 90, 90, 90], locks: { b: "a", c: "a", alpha: 90, beta: 90, gamma: 90 } },
+      tP: { system: "tetragonal", center: "P", z: 1, coord: 6, apf: Math.PI / 6, defaults: [3.4, 3.4, 4.8, 90, 90, 90], locks: { b: "a", alpha: 90, beta: 90, gamma: 90 } },
+      tI: { system: "tetragonal", center: "I", z: 2, coord: 8, apf: (Math.sqrt(3) * Math.PI) / 8, defaults: [3.3, 3.3, 4.9, 90, 90, 90], locks: { b: "a", alpha: 90, beta: 90, gamma: 90 } },
+      oP: { system: "orthorhombic", center: "P", z: 1, coord: 6, apf: Math.PI / 6, defaults: [3.0, 4.0, 5.2, 90, 90, 90], locks: { alpha: 90, beta: 90, gamma: 90 } },
+      oC: { system: "orthorhombic", center: "C", z: 2, coord: 8, apf: Math.PI / (3 * Math.sqrt(3)), defaults: [3.1, 4.2, 5.0, 90, 90, 90], locks: { alpha: 90, beta: 90, gamma: 90 } },
+      oI: { system: "orthorhombic", center: "I", z: 2, coord: 8, apf: (Math.sqrt(3) * Math.PI) / 8, defaults: [3.2, 4.1, 5.3, 90, 90, 90], locks: { alpha: 90, beta: 90, gamma: 90 } },
+      oF: { system: "orthorhombic", center: "F", z: 4, coord: 12, apf: (Math.sqrt(2) * Math.PI) / 6, defaults: [3.4, 4.4, 5.4, 90, 90, 90], locks: { alpha: 90, beta: 90, gamma: 90 } },
+      hP: { system: "hexagonal", center: "P", z: 1, coord: 8, apf: Math.PI / (3 * Math.sqrt(3)), defaults: [3.2, 3.2, 5.2, 90, 90, 120], locks: { b: "a", alpha: 90, beta: 90, gamma: 120 } },
+      hR: { system: "trigonal", center: "R", z: 1, coord: 6, apf: Math.PI / 6, defaults: [3.8, 3.8, 3.8, 72, 72, 72], locks: { b: "a", c: "a", beta: "alpha", gamma: "alpha" } },
+      mP: { system: "monoclinic", center: "P", z: 1, coord: 6, apf: Math.PI / 6, defaults: [3.3, 4.1, 4.9, 90, 108, 90], locks: { alpha: 90, gamma: 90 } },
+      mC: { system: "monoclinic", center: "C", z: 2, coord: 8, apf: Math.PI / (3 * Math.sqrt(3)), defaults: [3.5, 4.2, 5.0, 90, 110, 90], locks: { alpha: 90, gamma: 90 } },
+      aP: { system: "triclinic", center: "P", z: 1, coord: 6, apf: Math.PI / 6, defaults: [3.2, 3.9, 4.7, 78, 104, 112], locks: {} }
+    };
+
+    const BASIS_MAP = {
+      P: [[0, 0, 0]],
+      R: [[0, 0, 0]],
+      I: [[0, 0, 0], [0.5, 0.5, 0.5]],
+      F: [[0, 0, 0], [0.5, 0.5, 0], [0.5, 0, 0.5], [0, 0.5, 0.5]],
+      C: [[0, 0, 0], [0.5, 0.5, 0]]
+    };
+
+    const state = {
+      lang: "es",
+      code: "cF",
+      a: 3.61, b: 3.61, c: 3.61,
+      alpha: 90, beta: 90, gamma: 90,
+      renderMode: "spheres",
+      supercell: 1,
+      h: 1, k: 1, l: 1,
+      rotX: -0.42,
+      rotY: 0.62,
+      zoom: 52,
+      defects: { vacancies: new Set(), interstitials: [], substitutionals: new Set() }
+    };
+
+    function setLang(lang) {
+      state.lang = lang;
+      document.documentElement.lang = lang;
+      ["es", "en", "fr"].forEach(l => document.getElementById("lang-" + l).classList.toggle("active", l === lang));
+      const t = I18N[lang];
+      document.getElementById("subtitle").textContent = t.subtitle;
+      document.getElementById("btn-reset-view").textContent = t.resetView;
+      document.getElementById("h-lattice").textContent = t.hLattice;
+      document.getElementById("lbl-bravais").textContent = t.lblBravais;
+      document.getElementById("h-view").textContent = t.hView;
+      document.getElementById("mode-spheres").textContent = t.modeSpheres;
+      document.getElementById("mode-ballstick").textContent = t.modeBallstick;
+      document.getElementById("leg-host").textContent = t.legHost;
+      document.getElementById("leg-plane").textContent = t.legPlane;
+      document.getElementById("leg-inter").textContent = t.legInter;
+      document.getElementById("leg-subst").textContent = t.legSubst;
+      document.getElementById("leg-vac").textContent = t.legVac;
+      document.getElementById("h-miller").textContent = t.hMiller;
+      document.getElementById("lbl-show-miller").textContent = t.lblShowMiller;
+      document.getElementById("h-defects").textContent = t.hDefects;
+      document.getElementById("btn-vac").textContent = t.btnVac;
+      document.getElementById("btn-int").textContent = t.btnInt;
+      document.getElementById("btn-sub").textContent = t.btnSub;
+      document.getElementById("btn-clr").textContent = t.btnClr;
+      document.getElementById("h-telemetry").textContent = t.hTelemetry;
+      document.getElementById("lbl-vol").textContent = t.lblVol;
+      document.getElementById("lbl-atoms").textContent = t.lblAtoms;
+      document.getElementById("lbl-coord").textContent = t.lblCoord;
+      document.getElementById("lbl-apf").textContent = t.lblApf;
+      document.getElementById("lbl-stoich").textContent = t.lblStoich;
+      document.getElementById("epi-title").textContent = t.epiTitle;
+      document.getElementById("epi-body").innerHTML = t.epiBody;
+      updateTelemetry();
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+      render();
+    }
+
+    function resetView() {
+      state.rotX = -0.42;
+      state.rotY = 0.62;
+      state.zoom = state.supercell === 1 ? 52 : state.supercell === 2 ? 32 : 22;
+      render();
+    }
+
+    function applyLocks() {
+      const spec = BRAVAIS_SPECS[state.code];
+      const locks = spec.locks;
+      if (locks.b === "a") state.b = state.a;
+      if (locks.c === "a") state.c = state.a;
+      if (typeof locks.alpha === "number") state.alpha = locks.alpha;
+      if (typeof locks.beta === "number") state.beta = locks.beta;
+      if (locks.beta === "alpha") state.beta = state.alpha;
+      if (typeof locks.gamma === "number") state.gamma = locks.gamma;
+      if (locks.gamma === "alpha") state.gamma = state.alpha;
+
+      const fields = ["a", "b", "c", "alpha", "beta", "gamma"];
+      fields.forEach(f => {
+        const el = document.getElementById("slider-" + f);
+        el.value = state[f];
+        el.disabled = locks[f] !== undefined;
+        document.getElementById("val-" + f).textContent = ["a", "b", "c"].includes(f)
+          ? Number(state[f]).toFixed(2)
+          : Number(state[f]).toFixed(1) + "°";
+      });
+    }
+
+    function onBravaisChange() {
+      state.code = document.getElementById("bravais-select").value;
+      const d = BRAVAIS_SPECS[state.code].defaults;
+      [state.a, state.b, state.c, state.alpha, state.beta, state.gamma] = d;
+      clearDefects(false);
+      applyLocks();
+      updateTelemetry();
+      render();
+    }
+
+    function onParamChange(param) {
+      state[param] = parseFloat(document.getElementById("slider-" + param).value);
+      applyLocks();
+      updateTelemetry();
+      render();
+    }
+
+    function setRenderMode(mode) {
+      state.renderMode = mode;
+      document.getElementById("mode-spheres").classList.toggle("active", mode === "spheres");
+      document.getElementById("mode-ballstick").classList.toggle("active", mode === "ballstick");
+      render();
+    }
+
+    function setSupercell(n) {
+      state.supercell = n;
+      [1, 2, 3].forEach(i => document.getElementById("sc-" + i).classList.toggle("active", i === n));
+      clearDefects(false);
+      resetView();
+      updateTelemetry();
+      render();
+    }
+
+    function onMillerChange() {
+      state.h = parseInt(document.getElementById("slider-h").value, 10);
+      state.k = parseInt(document.getElementById("slider-k").value, 10);
+      state.l = parseInt(document.getElementById("slider-l").value, 10);
+      if (state.h === 0 && state.k === 0 && state.l === 0) {
+        state.l = 1;
+        document.getElementById("slider-l").value = 1;
+      }
+      document.getElementById("val-h").textContent = state.h;
+      document.getElementById("val-k").textContent = state.k;
+      document.getElementById("val-l").textContent = state.l;
+      updateTelemetry();
+      render();
+    }
+
+    function setMillerPreset(h, k, l) {
+      document.getElementById("slider-h").value = h;
+      document.getElementById("slider-k").value = k;
+      document.getElementById("slider-l").value = l;
+      onMillerChange();
+    }
+
+    function computeVectors() {
+      const a = state.a, b = state.b, c = state.c;
+      const ar = state.alpha * Math.PI / 180;
+      const br = state.beta * Math.PI / 180;
+      const gr = state.gamma * Math.PI / 180;
+      const sinG = Math.sin(gr);
+      const va = [a, 0, 0];
+      const vb = [b * Math.cos(gr), b * sinG, 0];
+      const cx = c * Math.cos(br);
+      const cy = c * (Math.cos(ar) - Math.cos(br) * Math.cos(gr)) / sinG;
+      const cz = Math.sqrt(Math.max(0.01, c * c - cx * cx - cy * cy));
+      const vc = [cx, cy, cz];
+      const vol = Math.abs(va[0] * (vb[1] * vc[2] - vb[2] * vc[1]));
+      return { va, vb, vc, vol };
+    }
+
+    function fracToCart(u, v, w, vecs) {
+      return [
+        u * vecs.va[0] + v * vecs.vb[0] + w * vecs.vc[0],
+        u * vecs.va[1] + v * vecs.vb[1] + w * vecs.vc[1],
+        u * vecs.va[2] + v * vecs.vb[2] + w * vecs.vc[2]
+      ];
+    }
+
+    function buildSites() {
+      const spec = BRAVAIS_SPECS[state.code];
+      const basis = BASIS_MAP[spec.center];
+      const N = state.supercell;
+      const sites = [];
+      const seen = new Set();
+      for (let i = 0; i <= N; i++) {
+        for (let j = 0; j <= N; j++) {
+          for (let k = 0; k <= N; k++) {
+            for (const [bx, by, bz] of basis) {
+              const u = i + bx, v = j + by, w = k + bz;
+              if (u <= N + 1e-6 && v <= N + 1e-6 && w <= N + 1e-6) {
+                const key = `${u.toFixed(2)},${v.toFixed(2)},${w.toFixed(2)}`;
+                if (!seen.has(key)) {
+                  seen.add(key);
+                  sites.push({ key, u, v, w });
+                }
+              }
+            }
+          }
+        }
+      }
+      return sites;
+    }
+
+    function addDefect(type) {
+      const sites = buildSites();
+      if (type === "vacancy") {
+        const candidates = sites.filter(s => !state.defects.vacancies.has(s.key) && !state.defects.substitutionals.has(s.key));
+        if (candidates.length > 2) {
+          const pick = candidates[Math.floor(Math.random() * candidates.length)];
+          state.defects.vacancies.add(pick.key);
+        }
+      } else if (type === "substitutional") {
+        const candidates = sites.filter(s => !state.defects.vacancies.has(s.key) && !state.defects.substitutionals.has(s.key));
+        if (candidates.length > 2) {
+          const pick = candidates[Math.floor(Math.random() * candidates.length)];
+          state.defects.substitutionals.add(pick.key);
+        }
+      } else if (type === "interstitial") {
+        const N = state.supercell;
+        state.defects.interstitials.push({
+          u: Math.floor(Math.random() * N) + 0.5,
+          v: Math.floor(Math.random() * N) + 0.25,
+          w: Math.floor(Math.random() * N) + 0.5
+        });
+      }
+      updateTelemetry();
+      render();
+    }
+
+    function clearDefects(redraw = true) {
+      state.defects.vacancies.clear();
+      state.defects.substitutionals.clear();
+      state.defects.interstitials = [];
+      if (redraw) {
+        updateTelemetry();
+        render();
+      }
+    }
+
+    function updateTelemetry() {
+      const spec = BRAVAIS_SPECS[state.code];
+      const vecs = computeVectors();
+      const t = I18N[state.lang];
+      document.getElementById("tel-vol").textContent = vecs.vol.toFixed(2);
+      document.getElementById("tel-atoms").textContent = spec.z;
+      document.getElementById("tel-coord").textContent = spec.coord;
+      document.getElementById("tel-apf").textContent = `${spec.apf.toFixed(3)} (${Math.round(spec.apf * 100)}%)`;
+
+      const vCount = state.defects.vacancies.size;
+      const iCount = state.defects.interstitials.length;
+      const sCount = state.defects.substitutionals.size;
+      const hasDefects = vCount + iCount + sCount > 0;
+      const stateLabel = hasDefects
+        ? `${t.realText} [V:${vCount} I:${iCount} S:${sCount}]`
+        : t.idealText;
+      document.getElementById("tel-stoich").textContent = `${stateLabel} · (${state.h} ${state.k} ${state.l})`;
+      document.getElementById("hud-info").textContent = `${state.code} (${spec.system}) · ${t.hudHint}`;
+    }
+
+    function project3D(pt, center, width, height) {
+      const x = pt[0] - center[0];
+      const y = pt[1] - center[1];
+      const z = pt[2] - center[2];
+
+      const cosY = Math.cos(state.rotY), sinY = Math.sin(state.rotY);
+      const x1 = x * cosY + z * sinY;
+      const z1 = -x * sinY + z * cosY;
+
+      const cosX = Math.cos(state.rotX), sinX = Math.sin(state.rotX);
+      const y2 = y * cosX - z1 * sinX;
+      const z2 = y * sinX + z1 * cosX;
+
+      const fov = 420;
+      const scale = (fov / (fov + z2 * 18)) * state.zoom;
+      return {
+        sx: width / 2 + x1 * scale,
+        sy: height / 2 - y2 * scale,
+        depth: z2,
+        scale
+      };
+    }
+
+    function computeMillerPolygon(vecs) {
+      const { h, k, l } = state;
+      const corners = [
+        [0,0,0], [1,0,0], [0,1,0], [0,0,1],
+        [1,1,0], [1,0,1], [0,1,1], [1,1,1]
+      ];
+      const edges = [
+        [0,1],[0,2],[0,3],[1,4],[1,5],[2,4],[2,6],[3,5],[3,6],[4,7],[5,7],[6,7]
+      ];
+      const d = (h < 0 ? h : 0) + (k < 0 ? k : 0) + (l < 0 ? l : 0) + 1;
+      const pts = [];
+      for (const [i, j] of edges) {
+        const p1 = corners[i], p2 = corners[j];
+        const f1 = h * p1[0] + k * p1[1] + l * p1[2] - d;
+        const f2 = h * p2[0] + k * p2[1] + l * p2[2] - d;
+        if (Math.abs(f1 - f2) > 1e-9) {
+          const t = -f1 / (f2 - f1);
+          if (t >= -1e-6 && t <= 1 + 1e-6) {
+            const tc = Math.max(0, Math.min(1, t));
+            const u = p1[0] + tc * (p2[0] - p1[0]);
+            const v = p1[1] + tc * (p2[1] - p1[1]);
+            const w = p1[2] + tc * (p2[2] - p1[2]);
+            if (!pts.some(q => Math.hypot(q[0]-u, q[1]-v, q[2]-w) < 1e-4)) {
+              pts.push([u, v, w]);
+            }
+          }
+        }
+      }
+      if (pts.length < 3) return { polyCart: [], d };
+      const c = pts.reduce((acc, p) => [acc[0]+p[0]/pts.length, acc[1]+p[1]/pts.length, acc[2]+p[2]/pts.length], [0,0,0]);
+      const n = [h, k, l];
+      const nLen = Math.hypot(...n) || 1;
+      const uAxis = [n[1] !== 0 || n[2] !== 0 ? 0 : 1, n[2], -n[1]];
+      const uLen = Math.hypot(...uAxis) || 1;
+      const ux = uAxis.map(x => x / uLen);
+      const vx = [
+        (n[1]*ux[2] - n[2]*ux[1]) / nLen,
+        (n[2]*ux[0] - n[0]*ux[2]) / nLen,
+        (n[0]*ux[1] - n[1]*ux[0]) / nLen
+      ];
+      pts.sort((pA, pB) => {
+        const dA = [pA[0]-c[0], pA[1]-c[1], pA[2]-c[2]];
+        const dB = [pB[0]-c[0], pB[1]-c[1], pB[2]-c[2]];
+        const angA = Math.atan2(dA[0]*vx[0]+dA[1]*vx[1]+dA[2]*vx[2], dA[0]*ux[0]+dA[1]*ux[1]+dA[2]*ux[2]);
+        const angB = Math.atan2(dB[0]*vx[0]+dB[1]*vx[1]+dB[2]*vx[2], dB[0]*ux[0]+dB[1]*ux[1]+dB[2]*ux[2]);
+        return angA - angB;
+      });
+      return { polyCart: pts.map(p => fracToCart(p[0], p[1], p[2], vecs)), d };
+    }
+
+    function render() {
+      const canvas = document.getElementById("lattice-canvas");
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+      const W = rect.width, H = rect.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const vecs = computeVectors();
+      const N = state.supercell;
+      const center = fracToCart(N / 2, N / 2, N / 2, vecs);
+      const isDark = document.documentElement.dataset.theme === "dark";
+
+      // Draw wireframe cell edges
+      ctx.strokeStyle = isDark ? "rgba(148, 163, 184, 0.32)" : "rgba(30, 41, 59, 0.35)";
+      ctx.lineWidth = 1.2;
+      for (let i = 0; i < N; i++) {
+        for (let j = 0; j < N; j++) {
+          for (let k = 0; k < N; k++) {
+            const c000 = project3D(fracToCart(i, j, k, vecs), center, W, H);
+            const c100 = project3D(fracToCart(i+1, j, k, vecs), center, W, H);
+            const c010 = project3D(fracToCart(i, j+1, k, vecs), center, W, H);
+            const c001 = project3D(fracToCart(i, j, k+1, vecs), center, W, H);
+            const c110 = project3D(fracToCart(i+1, j+1, k, vecs), center, W, H);
+            const c101 = project3D(fracToCart(i+1, j, k+1, vecs), center, W, H);
+            const c011 = project3D(fracToCart(i, j+1, k+1, vecs), center, W, H);
+            const c111 = project3D(fracToCart(i+1, j+1, k+1, vecs), center, W, H);
+            const pairs = [
+              [c000,c100],[c000,c010],[c000,c001],[c100,c110],[c100,c101],
+              [c010,c110],[c010,c011],[c001,c101],[c001,c011],[c110,c111],[c101,c111],[c011,c111]
+            ];
+            ctx.beginPath();
+            for (const [p, q] of pairs) {
+              ctx.moveTo(p.sx, p.sy);
+              ctx.lineTo(q.sx, q.sy);
+            }
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Draw Miller plane slice in base unit cell
+      const showMiller = document.getElementById("show-miller").checked;
+      const { polyCart, d } = computeMillerPolygon(vecs);
+      if (showMiller && polyCart.length >= 3) {
+        const projPoly = polyCart.map(p => project3D(p, center, W, H));
+        ctx.beginPath();
+        ctx.moveTo(projPoly[0].sx, projPoly[0].sy);
+        for (let idx = 1; idx < projPoly.length; idx++) ctx.lineTo(projPoly[idx].sx, projPoly[idx].sy);
+        ctx.closePath();
+        ctx.fillStyle = "rgba(16, 185, 129, 0.24)";
+        ctx.fill();
+        ctx.strokeStyle = "#10b981";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      // Collect all atoms for Painter's Z-buffer sorting
+      const sites = buildSites();
+      const renderList = [];
+      const minLat = Math.min(state.a, state.b, state.c);
+      const spec = BRAVAIS_SPECS[state.code];
+      const baseRadius = state.renderMode === "spheres"
+        ? (spec.center === "F" ? minLat * 0.35 : spec.center === "I" ? minLat * 0.42 : minLat * 0.48)
+        : minLat * 0.16;
+
+      for (const s of sites) {
+        const cart = fracToCart(s.u, s.v, s.w, vecs);
+        const proj = project3D(cart, center, W, H);
+        const isVac = state.defects.vacancies.has(s.key);
+        const isSub = state.defects.substitutionals.has(s.key);
+        const onPlane = showMiller && Math.abs(state.h * s.u + state.k * s.v + state.l * s.w - d) < 1e-4;
+        renderList.push({
+          ...proj,
+          r: baseRadius * proj.scale * (isSub ? 1.12 : 1.0),
+          type: isVac ? "vacancy" : isSub ? "substitutional" : onPlane ? "plane" : "host"
+        });
+      }
+
+      for (const inter of state.defects.interstitials) {
+        const cart = fracToCart(inter.u, inter.v, inter.w, vecs);
+        const proj = project3D(cart, center, W, H);
+        renderList.push({
+          ...proj,
+          r: baseRadius * proj.scale * 0.62,
+          type: "interstitial"
+        });
+      }
+
+      renderList.sort((a, b) => b.depth - a.depth);
+
+      for (const item of renderList) {
+        if (item.r <= 0.5) continue;
+        if (item.type === "vacancy") {
+          ctx.save();
+          ctx.setLineDash([4, 3]);
+          ctx.strokeStyle = "#f43f5e";
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(item.sx, item.sy, item.r * 0.85, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+          continue;
+        }
+        const colors = {
+          host: ["#7dd3fc", "#0284c7", "#0c4a6e"],
+          plane: ["#6ee7b7", "#10b981", "#064e3b"],
+          substitutional: ["#d8b4fe", "#9333ea", "#3b0764"],
+          interstitial: ["#fde68a", "#f59e0b", "#78350f"]
+        }[item.type];
+
+        const grad = ctx.createRadialGradient(
+          item.sx - item.r * 0.32, item.sy - item.r * 0.32, item.r * 0.1,
+          item.sx, item.sy, item.r
+        );
+        grad.addColorStop(0, colors[0]);
+        grad.addColorStop(0.55, colors[1]);
+        grad.addColorStop(1, colors[2]);
+
+        ctx.beginPath();
+        ctx.arc(item.sx, item.sy, item.r, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.strokeStyle = isDark ? "rgba(255,255,255,0.22)" : "rgba(15,23,42,0.28)";
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+      }
+    }
+
+    const canvasEl = document.getElementById("lattice-canvas");
+    let dragging = false, lastX = 0, lastY = 0;
+    canvasEl.addEventListener("pointerdown", e => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+    window.addEventListener("pointerup", () => { dragging = false; });
+    window.addEventListener("pointermove", e => {
+      if (!dragging) return;
+      state.rotY += (e.clientX - lastX) * 0.01;
+      state.rotX += (e.clientY - lastY) * 0.01;
+      lastX = e.clientX; lastY = e.clientY;
+      render();
+    });
+    canvasEl.addEventListener("wheel", e => {
+      e.preventDefault();
+      state.zoom = Math.max(14, Math.min(110, state.zoom - e.deltaY * 0.04));
+      render();
+    }, { passive: false });
+    window.addEventListener("resize", render);
+
+    window.onload = () => {
+      onBravaisChange();
+      setLang("es");
+    };
+  </script>
+</body>
+</html>
