@@ -2,6 +2,8 @@
 
 Laboratorio interactivo de cristalografía 3D: redes de Bravais (14 tipos), planos de Miller (hkl) y defectos puntuales. Renderizado en canvas con telemetría cristalográfica en tiempo real. Trilingüe (ES/EN/FR), tema claro/oscuro, cero dependencias externas — solo abre `index.html` en el navegador.
 
+![Crystal-Lattice-Lab — Vista previa](screenshot-crystal-lattice-lab.png)
+
 ## ¿Qué hace?
 
 - Visualiza las 14 redes de Bravais en 3D (cúbica, tetragonal, ortorrómbica, hexagonal, trigonal, monoclínica, triclínica)
